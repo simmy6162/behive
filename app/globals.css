@@ -1,26 +1,89 @@
+@import url('https://fonts.cdnfonts.com/css/opendyslexic');
 @import "tailwindcss";
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #18181b; /* zinc-900 */
+  --muted: #f4f4f5; /* zinc-100 */
+  --muted-foreground: #71717a; /* zinc-500 */
+  --border: #e4e4e7; /* zinc-200 */
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: #09090b; /* zinc-950 */
+  --foreground: #fafafa; /* zinc-50 */
+  --muted: #27272a; /* zinc-800 */
+  --muted-foreground: #a1a1aa; /* zinc-400 */
+  --border: #27272a; /* zinc-800 */
+}
+
+/* High Contrast mode overrides */
+.high-contrast {
+  --background: #ffffff !important;
+  --foreground: #000000 !important;
+  --muted: #e4e4e7 !important;
+  --muted-foreground: #000000 !important;
+  --border: #000000 !important;
+}
+
+.dark.high-contrast {
+  --background: #000000 !important;
+  --foreground: #ffffff !important;
+  --muted: #27272a !important;
+  --muted-foreground: #ffffff !important;
+  --border: #ffffff !important;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --radius-md: var(--radius);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Dynamic Font Sizing mapped to root font-size */
+html.text-size-sm { font-size: 14px; }
+html.text-size-md { font-size: 16px; }
+html.text-size-lg { font-size: 18px; }
+html.text-size-xl { font-size: 20px; }
+
+/* Dyslexic Font Override */
+.font-dyslexic, .font-dyslexic * {
+  font-family: 'OpenDyslexic', 'Comic Sans MS', sans-serif !important;
+}
+
+/* Motion reduction */
+.reduce-motion, .reduce-motion * {
+  animation-delay: 0s !important;
+  animation-duration: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-delay: 0s !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  overflow-x: hidden;
+  min-height: 100vh;
 }
+
+/* Custom Scroll Snap utilities for timeline */
+.scroll-snap-x {
+  scroll-snap-type: x mandatory;
+}
+.scroll-snap-align-start {
+  scroll-snap-align: start;
+}
+
+/* Glassmorphism utility */
+.glass {
+  background-color: rgba(var(--background), 0.7);
+  backdrop-filter: blur(8px);
+}
+

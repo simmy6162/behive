@@ -1,0 +1,35 @@
+[
+  {
+    "year": 2023,
+    "milestone": "BEE-IT HIVE Founding",
+    "summary": "Establishment of the official IT student organization at Gandaki University to foster innovation.",
+    "category": "collaboration",
+    "media": {
+      "type": "image",
+      "url": "/file.svg",
+      "testimonial": "A small step for Gandaki University, a giant leap for BIT students."
+    }
+  },
+  {
+    "year": 2024,
+    "milestone": "First Annual Hackathon",
+    "summary": "Organized the first inter-faculty hackathon bringing together students to solve local community challenges.",
+    "category": "hackathon",
+    "media": {
+      "type": "image",
+      "url": "/file.svg",
+      "testimonial": "Developing software under 48 hours taught us resilience."
+    }
+  },
+  {
+    "year": 2025,
+    "milestone": "Workshop Series Launch",
+    "summary": "Launched a series of hands-on technical workshops covering Web3, AI integration, and cloud architectures.",
+    "category": "workshop",
+    "media": {
+      "type": "image",
+      "url": "/file.svg",
+      "testimonial": "Learning directly from industry professionals accelerated our growth."
+    }
+  }
+]

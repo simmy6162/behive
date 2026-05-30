@@ -1,0 +1,818 @@
+
+
+BEE-IT HIVE GANDAKI UNIVERSITY
+BIT PROGRAM
+Gyankunja, Pokhara-32
+
+
+
+A Software Requirement Specification Document on
+
+Website For BEE-IT HIVE Gandaki University
+
+PREPARED BY:
+BEE-IT HIVE COMMITTEE
+
+
+APPROVED BY:
+
+__________________
+_____________________
+____________________________
+Nirajan Dhakal
+Amrit Poudel
+Er. Saroj Giri
+President
+Coordinator
+Dean
+BEE-IT HIVE
+BIT Program
+Faculty of Science & Technology
+
+Software Requirement Specification (SRS) Document For BEE-IT HIVE Website
+Introduction
+Purpose
+This document outlines functional and non-functional requirements for the official website of BEE-IT HIVE, the IT student organization at Gandaki University. The website will serve as a dynamic digital hub for community engagement, event management, member showcasing, and institutional storytelling. This document is designed to ensure that developers—regardless of their level—can understand the logic, display requirements, and architectural constraints necessary to build a community-driven hub. All the resources, such as brand assets, policies, terms & conditions and other necessary documentation are added on the next tab called ‘Additional Dev Resources’.
+Scope
+Public-facing website with member portal capabilities
+Responsive design for all devices (desktop, tablet, mobile)
+Content management system for committee members
+Integration with university systems and social platforms  
+
+Overarching Principles
+Human-centric Technology: Technology should enhance human connection, not replace it.
+Our Identity: Reflect BEE-IT HIVE’s identity while maintaining Gandaki University Branding.
+Privacy by Design: GDPR-compliant data handling and transparent consent flows.
+
+
+
+Product Perspective
+A Headless Architecture is mandated. The frontend must be a consumer of a structured API. This allows the university to switch data sources (SQL, NoSQL, or CMS) without rebuilding the UI.
+User Roles & Permission Matrix (RBAC)
+Developers must implement a strict Role-Based Access Control system:
+Public Visitor: Anonymous access. Can register for events (requires email verification).
+General Member: Authenticated students. Access to "My Journey" (Read) and Commenting (Write).
+Committee Member: Elevated permissions. Access to Scanner API (for event check-ins) and Content Drafting.
+Admin: Full system overrides. Role promotion/demotion and production publishing.
+
+Functional Requirements
+Navigation and Structure
+ID
+Requirement
+Detailed Specification
+Acceptance Criteria
+NAV-01
+Persistent Top Navigation
+Horizontal navigation bar fixed to top on scroll. Section: Home, About, Events, Team, Gallery, Articles, Contact
+Theme Toggle Button that allows switching between light/dark themes + Accessibility Tools Menu
+Must use a z-index higher than all page content. On scroll > 50px, add a background blur (Glassmorphism) and reduce height by 20%.
+Accessibility: Must support aria-expanded for dropdowns. The Dyslexic Font toggle must swap the global CSS variable for --font-family to OpenDyslexic.
+Navigation remains accessible on all pages. Menu collapses to hamburger icons on screens.
+Theme toggle maintains state across site visits.
+Accessibility menu includes: text size adjustment, contrast boost, animation disable.
+NAV-02
+“Quick Action” Floating Bee
+Floating glowing bee icon with subtle pulse animation. 
+The functionalities and feature it should have is detailed below.
+Button never obscures primary content on any screen size.  Animation respects preferred-reduced-motion setting. Button position adjusts for mobile.
+NAV-03
+Breadcrumb Implementation
+Shows hierarchical path from homepage to current page.
+Format: "Home > Events > “Event Title”
+Breadcrumbs update dynamically for filtered views (e.g., "Home > Events > Category: Hackathons")
+Text size scales appropriately on mobile.
+NAV-04
+Footer
+Four-column layout on desktop (stacked on mobile)
+Column 1: University affiliation logo + accreditation statement
+Column 2: Quick links (Privacy Policy, Terms of Use, Sitemap, Report Issue)
+Column 3: Contact details (email, phone, Gandaki University address with Mapbox embed)
+Column 4: Copyright notice with dynamic year update.
+Footer remains functional.
+All external links open in a new tab with a visual indicator.
+Address includes campus map coordinates for navigation apps.
+
+
+
+
+NAV-02: The Floating Bee Assistant (Quick Action FAB)
+The Floating Bee Assistant is a rule-based, client-side virtual chatbot designed to act as an interactive help desk.
+A. Visual & Technical Implementation
+The Trigger (FAB): An SVG-based Bee icon situated in a fixed position at the bottom-right. It features a CSS pulse animation to draw attention.
+React Portal: Upon clicking the Bee, the chat interface must be triggered via a React Portal. This ensures the chat window sits at the top of the DOM tree, preventing overflow issues or CSS "leakage" from parent containers.
+State Management (Route Watcher):
+Logic: The system must implement a useLocation (or equivalent) listener.
+Condition: If current_path === '/portal/register' or current_path === '/portal/login', the FAB and Assistant must set display: none. This prevents UI clutter during high-focus tasks.
+B. Core Logic: Rule-Based NLP Instead of an expensive AI API, the Assistant uses a local Keyword Scoring Algorithm.
+Function: getBotResponse(userInput: string)
+Mechanism:
+Sanitize input (lowercase, remove special characters).
+Scan for keywords (e.g., "join", "president", "location").
+Scoring: Assign weights to matches. If "register" and "event" are both present, prioritize the "Event Registration" response.
+Fallback: If no keywords score above a threshold, return: "I'm not sure about that, but you can reach the Secretariat via the Contact page!"
+C. Interactive UI Elements
+Typing Simulation: A isTyping state must trigger a 1.5s bouncing dot animation before the message bubble appears.
+Quick Suggestion Chips: Clickable UI chips (e.g., "Upcoming Events", "How to Join?") that auto-inject text into the input field.
+Auto-Scroll: Use a useEffect hook to scroll the Ref of the message container to scrollHeight every time the message array updates.
+Navigation User Flow:
+1. User lands on homepage
+2. Persistent nav shows "Home" as active
+3. User scrolls down → nav bar shrinks slightly but remains fixed
+4. User hovers "Events" → dropdown shows "Upcoming", "Past", "Calendar"
+5. User clicks "Upcoming" → breadcrumb shows "Home > Events > Upcoming"
+6. On mobile: hamburger icon expands to full-screen menu with overlay
+7. "Quick Action" button follows user through navigation
+8. At bottom of page: footer provides secondary navigation paths
+
+3.2 Storytelling and Content Arrangement
+ID
+Requirement
+Detailed Specification
+Acceptance Criteria
+STR-01
+Interactive Timeline Implementation
+Horizontal scroll timeline with snap points at major milestones
+Each milestone: year marker (2023-present), title, 1-2 sentence summary
+Expanded view on click: photos, videos, member testimonials
+Visual markers for event types (Example: hackathons=blue, workshops=green, collaborations=orange)
+Mobile: vertical scroll with year anchors in sidebar.
+Follow the Timeline JSON Schema provided. Use IntersectionObserver API to trigger animations only when a milestone enters the viewport.
+Timeline functions without JavaScript (CSS scroll-snap)
+Auto-playing video has pause control visible before play
+Text content readable without visual styling
+Timeline data managed via JSON
+STR-02
+Member Journey Visualization
+Path diagram showing progression of Committee: President → Secretary → Active Members
+Click any member photo to see their journey along with their message.
+Rendered using framer-motion on an SVG path. Each node in the path represents a database entry in the Audit Entity. If a member has privacy_toggle: true, their node shows a generic "Active Member" icon instead of a name/photo.
+Data sourced from member profiles with privacy controls
+Path visualization uses SVG
+Journey stages are customizable by the admin committee.
+Loading states during data fetch
+STR-03
+Event Cinematics System
+60-second maximum video length with chapter markers.
+Admin selects chapter markers and photos, taglines and the program creates the video.
+STR-04
+Digital Yearbook Generator
+Auto-compiles at the end of each tenure.
+Sections: Executive Summary, Event Highlights, Committee Members’ End Message.
+Photo Collage Generator with layout algorithms.
+Admin dynamically selects the date to trigger auto-compilation.
+Admin override to adjust content before publishing.
+All personal data requires explicit member consent before inclusion.
+
+Performance Requirements
+Initial storytelling content must load within 1.5 seconds latency on 2G connections.
+Lazy-load non-visible timeline sections.
+Implement skeleton loading stages for all asynchronous content.
+Compress all media with quality retention algorithm (SSIM > 0.95)
+
+3.3 Communication System
+ID
+Requirement
+Detailed Specification
+Acceptance Criteria
+COM-01
+Smart Contact Form Generation + Submission
+Few intent categories with distinct routing:
+Membership - Entry records into Membership table in database during membership recruitment.
+Event - Records events suggestions in a new table in the database.
+General - Message to office of Secretariat of BEE-IT HIVE.
+Form fields change dynamically based on the selected category. Rate limiting: max 3 submissions/hour per IP
+Form submits in <2s on 3G connections.
+The confirmation screen shows expected response time by category.
+All form fields have proper labels and error messages.
+Submission success triggers calendar invites for consultation slots.
+Failed submissions save draft locally for recovery.
+All the submitted entries according to categories from the database are delivered on a dashboard for admins.
+COM-02
+Unified Notification Center
+Three tier notification system:
+System (site updates, maintenance)
+Community (new members, achievements, etc.)
+Personal (event reminders, messages)
+Priority Indicators:
+Urgent (red), Important (orange), General (blue)
+Bulk actions:
+Mark all as read, delete, archive
+Notification settings per  channel: Email.
+If Delivery fallback occurs, try email after an hour.
+Notification badge visible on bell icon (top nav).
+95% delivery rate within 5 minutes of triggering event.
+All notifications template is editable by admin.
+Delivery analytics for admins.
+COM-03
+Event Countdown Notification System
+Automated triggers at 72hr, 24hr, 1hr before events.
+Content customization by event type:
+Hackathons: Team formation tips, preparation checklist
+Workshops: Pre-requisite resources, software installation guides
+Socials: What to bring, location details
+Cancellation protocol: immediate notification with reason and alternatives
+ Notifications respect user's time zone and "do not disturb" hours
+Includes one-click calendar addition (.ics attachment)
+Provides direct link to event page with anchor to important details
+Cancellation notifications marked as urgent with prominent styling
+
+
+Security Requirements
+All communication data encrypted at rest and in transit (AES-256, TLS 1.3+)
+Contact form submission sanitized against XSS and SQL injection
+Rate limiting on all communication endpoints to prevent abuse
+Audit log of all notification sends with recipient and content hash
+
+3.4 Event Management
+ID
+Requirement
+Detailed Specification
+Acceptance Criteria
+EVT-01
+Unified Event Calendar Implementation
+3 views: Month, Week, Agenda
+Color-coded by type
+Filter by Type/Skill/Dept
+Time zone detection
+"My Events" toggle
+Loads <1s with 100+ events
+iCalendar (.ics) export
+EVT-02
+Registration System Architecture
+Capacity & waitlist mgmt
+5-step workflow
+Auto-waitlist promotion
+Cancellation deadlines
+QR code generation
+Completion ≤45s on 3G
+Real-time capacity updates
+Auto-save every 15s
+Confirmation email
+Admin dashboard
+EVT-03
+Post-Event Gallery Auto-Generation
+Auto-trigger 24h post-event
+Structured albums
+Drag-and-drop uploader
+Album creation <1 min
+200+ simultaneous uploads
+EVT-04
+Feedback Collection System
+Trigger email 1h post-event
+Category-specific survey logic
+Anonymous verification
+Committee dashboard
+Completion rate ≥40%
+Mobile-optimized
+Validation for incomplete forms
+Real-time dashboard
+University reporting export
+EVT-05
+Customized Event Registration Form
+Admin should be able to customize the Registration Form. Look for detailed specifications below.
+
+
+
+Dynamic Registration Form Builder (EVT-05)
+Admins require the ability to customize the registration experience per event.
+A. Non-Technical Description: When creating an event, the Admin can "add questions." These questions can be simple text boxes, multiple-choice options, or file uploads. When a user goes to register, the website automatically builds a form based on these choices.
+B. Technical Implementation:
+Storage: Custom fields are stored in the Event Entity under a registration_schema (JSONB).
+Frontend Rendering: The React frontend maps over this JSON schema to render controlled components (Input, Select, Checkbox) using react-hook-form.
+Validation: Field requirements (e.g., isRequired: true) are enforced both on the client-side and server-side.
+The primary objective of implementing dynamic form generation for Event Registration is to decouple data collection requirements from the application codebase, providing unparalleled flexibility. Currently, different events—such as technical Hackathons versus casual Social BBQs—require vastly different information from attendees (e.g., GitHub repositories and team names versus dietary restrictions). By moving to a schema-driven approach, we empower administrators to define exactly what data is needed for each specific event context without requiring developer intervention to modify hardcoded forms.
+Secondly, we aim to optimize administrative efficiency and consistency through the Admin Console's FormBuilder. By introducing features like the "Form Strategy" modal, we allow admins to not only build forms from scratch using a visual interface but also to clone configurations from existing events. This creates a library of reusable templates for recurring activities, significantly reducing the setup time for new events while ensuring that critical data points are never overlooked during the planning phase.
+From a user experience (UX) and data integrity perspective, the goal is to render these abstract configurations into a polished, seamless interface for the student. The system interprets the JSON configuration on the fly to generate specific input types (text, file uploads, dropdowns) within a step-by-step UI. This dynamic rendering layer includes robust client-side validation logic, ensuring that inputs meet specific criteria (such as required fields or email formats) before submission, thereby guaranteeing high-quality data collection while maintaining a smooth and responsive experience for the registrant.
+Finally, this architecture establishes a scalable foundation for future growth. By treating form definitions as data, the system becomes capable of supporting advanced features such as conditional logic (showing fields based on previous answers), persistence of draft registrations (saving progress locally), and diverse data types like file uploads or rich text instructions. This ensures the platform remains adaptable to the evolving needs of the BEE-IT HIVE community, allowing the software to scale alongside the complexity of the events being organized.
+
+Event Data Model:
+```
+{
+  "event": {
+    "id": "evt_2025_global_innovation",
+    "title": "Global Innovation Summit 2025",
+    "type": "conference",
+    "datetime": {
+      "start": "2025-12-15T09:00:00+05:45",
+      "end": "2025-12-16T18:00:00+05:45"
+    },
+    "location": {
+      "name": "Virtual Convention Center",
+      "room": "Main Hall",
+      "coordinates": "0.0000° N, 0.0000° E"
+    },
+    "capacity": 500,
+    "registration": {
+      "opens": "2025-11-01T00:00:00+05:45",
+      "closes": "2025-12-10T23:59:59+05:45",
+      "required_fields": ["first_name", "last_name", "email"]
+    },
+    "resources": [
+      {"type": "pdf", "name": "Welcome Pack", "url": "..."},
+      {"type": "link", "name": "Session Schedule", "url": "..."}
+    ],
+    "organizers": ["user_john_doe", "user_jane_doe"],
+    "tags": ["anonymous_access", "general_public", "innovation"]
+  }
+}
+```
+
+
+Event Management Workflow:
+Creation Phase (Admin only)
+Event form with all required fields
+Preview mode before publishing
+Approval workflow for university-sanctioned events
+Promotion Phase (Auto-triggered)
+Countdown added to homepage spotlight section
+Execution Phase (During event)
+Check-in QR code scanner (mobile-optimized)
+Live updates panel for organizers
+Post-Event Phase (Auto-triggered)
+Gallery album creation workflow
+Impact report generation with attendance metrics
+
+
+	3.5 Media Gallery
+Follow the Gallery Album JSON Schema.
+
+ID
+Requirement
+Detailed Specification
+Acceptance Criteria
+GAL-01
+Event Album Organization
+Metadata (Name, Date, Location, Credits)
+Smart grouping (Group/Activity/Venue)
+ZIP auto-extraction
+Mobile parity
+Editable metadata
+Duplicate detection
+Limits: 10MB/200MB.
+GAL-02
+Smart Download System
+Download matrix (Web/Standard/Print)
+Batch workflow (Select -> Terms -> Download)
+Bandwidth throttling (10AM-2PM).
+Single download <3s
+Batch >50 via email
+Watermark (BEE-IT HIVE)
+Logged IP/Timestamp
+100/hr limit.
+GAL-03
+Asset Optimization: Implement a Cloudinary transformation pipeline.
+Requirement: f_auto, q_auto, w_800 for main views; w_150 for thumbnails.
+
+
+
+
+
+
+
+Gallery Interface Specifications
+Desktop View:
+Masonry grid layout with column width 250px
+Hover effects: subtle scale (103%) + shadow elevation
+Context menu on right-click for quick actions
+Keyboard navigation: arrow keys move selection, Enter opens lightbox
+Filter panel slides in from left (preserves gallery context)
+Mobile View:
+Single column scroll with optimized tap targets
+Gesture controls: swipe between photos, pinch to zoom
+Bottom action bar with primary actions (download, share)
+Offline mode caches recently viewed albums
+Data saver mode disables auto-play videos and high-res previews
+
+Lightbox Viewer:
+Full-screen mode with gesture navigation
+EXIF data toggle (camera settings, date taken)
+Related photos sidebar (same event, same people)
+Social sharing optimized for each platform (pre-sized images)
+Download button prominent in top-right corner
+
+Technical Implementation Requirements
+Optimization Targets
+Lazy loading threshold: 300px before viewport
+Progressive JPEG support for slow connections
+WebP format served to compatible browsers (with JPEG fallback)
+
+Compliance Requirements
+Nepal’s Electronic Transaction Act Compliance
+Nepal’s Privacy Act 2018 Adherence for member data
+University Policy compliance for student images
+
+
+
+Gallery User Journey
+User navigates to Gallery section from main menu
+Sees current/featured events first, with filter options
+Selects “Event Name" album
+Views masonry grid of 45 photos (with photographer credits)
+Clicks photo showing team presentation → opens lightbox
+Clicks "Download" button → selects "Standard" size, no watermark
+Reads and accepts usage terms for personal/social use
+Downloads JPG file instantly
+Uses "Select More" to choose 5 additional photos
+Chooses batch download → receives ZIP file via email due to size
+
+4. API Endpoint Specifications
+The backend must expose the following RESTful/GraphQL endpoints.
+4.1 Event & Registration API (/api/v1/events)
+GET /: Returns a paginated list of published events.
+GET /:slug: Retrieves full event details, including current registration count and waitlist status.
+GET /:id/form:
+Logic: Fetches the registration_schema for a specific event so the frontend can generate the UI.
+POST /register:
+Logic:
+1. Check Concurrency: Use a database transaction to ensure Event_Capacity isn't exceeded by millisecond-level simultaneous requests.
+2. Validate Dynamic Data: Cross-reference user input against the registration_schema.
+3. Waitlist Logic: If capacity === 0, insert into Waitlist table with a priority_score (timestamp-based).
+4. ID Generation: Create a unique QR_Hash (HMAC-SHA256) containing UserID and EventID.
+GET /my-registrations: Lists all events the authenticated user has joined, including QR code data for upcoming events.
+PATCH /:id/check-in: (Committee/Admin Only) Updates attendance_status.
+Logic: Validates the scanned QR_Hash.
+Feedback: Returns 200 OK with User Avatar and Name for visual verification by the Committee Member.
+GET /my-registrations: Lists events with a "Status" badge (Registered, Waitlisted, Attended).
+POST /:id/cancel: Allows users to relinquish their spot.
+Logic: If a spot opens, the system automatically promotes the first user in the Waitlist and triggers a Notification API alert to that user.
+4.2 Member & Journey API (/api/v1/members)
+GET /journey/:userId:
+Logic: Aggregates data from Audit_Log and Registrations.
+Output: Returns a JSON array of milestones (e.g., "Joined Hive", "Attended Hackathon", "Promoted to Secretary") to be rendered by the SVG Journey component.
+GET /directory: Returns a public list of active members and their current roles.
+PATCH /profile/update: Allows General Members to update their Profile_Metadata (Bio, Avatar, LinkedIn).
+4.3 Media & Gallery API (/api/v1/gallery)
+GET /albums: Returns all published albums with their primary cover image.
+GET /albums/:id: Returns all asset URLs for a specific album.
+POST /albums/upload: (Committee/Admin Only)
+Logic: Receives media. Triggers an asynchronous Cloudinary job to convert images to WebP/AVIF and generate thumbnails.
+POST /generate-zip:
+Logic: Accepts an array of asset_ids. If total size < 50MB, returns immediate ZIP. If > 50MB, queues a background worker and emails the user when ready.
+
+4.4 Admin & Governance API (/api/v1/admin)
+PATCH /users/:id/role:
+Logic: Updates User.role. Enforces the hierarchy: MEMBER < COMMITTEE < ADMIN.
+Security: Actor must be ADMIN. Cannot demote self.
+GET /audit-logs: (Admin Only) Searchable logs of all sensitive actions.
+POST /content/preview:
+Logic: Generates a temporary, signed "Preview Token" that allows the Admin Dashboard iframe to view unpublished DRAFT content in the live environment.
+POST /yearbook/trigger:
+Logic: Manually triggers the Digital Yearbook Generator algorithm for a specific date range.
+4.5 The Assistant API (/api/v1/assistant)
+GET /sync-knowledge:
+Logic: The Floating Bee Assistant calls this once daily to download the latest Keyword Knowledge Base JSON. This keeps the client-side bot updated without requiring a full site redeploy.
+4.6 Communication API (/api/v1/notify)
+POST /broadcast: (Admin Only)
+Logic: Sends a message to a specific segment (e.g., role: COMMITTEE or event_id: hackathon_2025).
+GET /in-app: Retrieves unread notifications for the logged-in user.
+4.7 Form Management API (/api/v1/forms)
+GET /:event_id/responses: (Admin Only)
+Logic: Aggregates all user responses for the dynamic fields of a specific event.
+GET /:event_id/export: (Admin Only)
+Logic: Generates a CSV/Excel file of all participants and their custom form answers for offline logistics.
+DELETE /:event_id/registrations/:user_id: Allows Admins to manually remove a user (e.g., for conduct issues) and automatically trigger the promotion of the next person on the waitlist.
+
+5. 	NON-FUNCTIONAL REQUIREMENTS
+5.1 Performance
+Page Load: <2s on 3G networks (Nepal Average)
+Image Handling: Lazy loading with WebP conversion; max 150KB per thumbnail
+5.2 Security
+Data Protection: All member data encrypted at rest and in transit (TLS 1.3+)
+Form Security: Rate limiting
+Access Control: Role-based permissions (Admin, Committee, Member, Public)
+Audit Trail: Log all content changes with user attribution
+5.3 Maintainability
+CMS (Content Management System)
+Infrastructure: Use a Headless CMS (such as Sanity, Contentful, or Strapi).
+Frontend Integration: Decoupled architecture fully integrated with a modern JavaScript framework (Next.js or React).
+Documentation Support: Custom content types specifically designed for committee training documentation.
+Content Workflow
+Approval Chain: API-driven Draft → Review → Publish workflow.
+Live Preview: Implementation of Preview Mode (via Next.js/React) allowing reviewers to see critical page changes in a staged environment before they go live.
+Governance: Role-based access control (RBAC) ensuring only authorized admins can trigger the final production Webhook.
+
+Backup System
+Data Integrity: Automated Database Snapshots (PostgreSQL or MongoDB) performed daily.
+Retention: 30-day point-in-time recovery (PITR) with a one-click restore process.
+Version Control: Full Git Versioning for the entire codebase and CMS schema definitions to prevent configuration drift.
+Update Strategy
+Deployment: Zero-downtime deployments using a CI/CD pipeline (e.g., Vercel, Netlify, or GitHub Actions) with atomic builds.
+Phased Rollouts: Use of Feature Flags (via LaunchDarkly or Vercel Edge Config) to enable/disable new features for specific user groups without redeploying.
+Safety: Automated rollbacks if the health check fails during a production push.
+Modularity
+Portable Modules: All components and their logic are modular, allowing code to be ported between systems. Core features like login interfaces, gallery carousels, or event displays are built once and reused across the platform.
+Design System & UI Library: Centralized UI components managed via Storybook, ensuring a consistent brand identity and "Source of Truth" for all visual elements across different sub-sites.
+Agnostic API Services: Data-fetching logic is abstracted into independent service layers, allowing the frontend to switch CMS providers or data sources with minimal impact on the UI code.
+
+
+Performance & Reliability
+P-01 (Lighthouse Score): Must maintain a minimum score of 90/100 for Performance and Accessibility.
+P-02 (Low Bandwidth): Use Next.js Image component with priority for the Hero section and lazy for the Gallery.
+P-03 (Edge Caching): Implement Stale-While-Revalidate (SWR) headers for the Events list to ensure zero-latency for returning visitors.
+Security Hardening
+S-01 (XSS): All inputs from the Content Entity must pass through a sanitize function (DOMPurify) before being rendered using dangerouslySetInnerHTML in React.
+S-02 (SQLi): Use Parameterized Queries exclusively. If using an ORM like Prisma, ensure no use of prisma.$queryRawUnsafe with user input.
+S-03 (Audit Trail): No administrative action is valid unless a corresponding entry exists in the Audit Entity with an IP address and User Agent.
+
+Admin Governance (The "Review" Mode)
+Logic: Developers must implement a "Preview Route" (e.g., /api/preview).
+Function: When an Admin toggles the "Mobile Preview," the iframe should resize to 375px width and inject a specific CSS class to the previewed content to simulate mobile touch targets.
+TECHNICAL SPECIFICATIONS
+	6.1 Stack Recommendations
+Layer
+Technology Options
+Rationale
+Frontend
+Next.js (App Router)
+High performance via ISR (Incremental Static Regeneration)
+Critical for Nepal’s 3G speeds.
+Styling
+Tailwind CSS + ShadCN UI
+Zero runtime overhead
+Small CSS bundles for low-bandwidth optimization.
+Backend (CMS)
+Sanity.io OR Strapi v5
+Decoupled architecture
+Support for custom schemas and RBAC.
+Database
+PostgreSQL (Supabase/Neon)
+Required for the "Audit Trail" and 30-day point-in-time recovery (PITR).
+Infrastructure
+Vercel + Cloudflare
+Vercel for atomic CI/CD
+Cloudflare for local edge caching in Nepal.
+Asset Mgmt
+Cloudinary
+Auto-converts to WebP/AVIF
+ensures thumbnails stay <150KB as per NFR 4.1.
+
+
+6.2 Integrations
+Google Calendar API: Two-way sync for events
+
+Technical Schema Samples
+Sitemap.xml Schema:
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://bee-it.gandakiuniversity.edu.np/</loc>
+    <lastmod>2025-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://bee-it.gandakiuniversity.edu.np/about</loc>
+    <lastmod>2025-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  
+  <url>
+    <loc>https://bee-it.gandakiuniversity.edu.np/events</loc>
+    <lastmod>2025-12-23</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bee-it.gandakiuniversity.edu.np/events/upcoming</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://bee-it.gandakiuniversity.edu.np/events/past</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://bee-it.gandakiuniversity.edu.np/events/calendar</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://bee-it.gandakiuniversity.edu.np/team</loc>
+    <lastmod>2025-12-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://bee-it.gandakiuniversity.edu.np/alumni</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <url>
+    <loc>https://bee-it.gandakiuniversity.edu.np/gallery</loc>
+    <lastmod>2025-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://bee-it.gandakiuniversity.edu.np/articles</loc>
+    <lastmod>2025-12-23</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://bee-it.gandakiuniversity.edu.np/contact</loc>
+    <lastmod>2025-12-23</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://bee-it.gandakiuniversity.edu.np/portal/login</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://bee-it.gandakiuniversity.edu.np/portal/register</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://bee-it.gandakiuniversity.edu.np/privacy-policy</loc>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://bee-it.gandakiuniversity.edu.np/terms-of-use</loc>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://bee-it.gandakiuniversity.edu.np/sitemap</loc>
+    <priority>0.3</priority>
+  </url>
+</urlset>
+```
+
+
+JSON Schemas for Functional Requirements:
+Event Management
+```
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BEE-IT Event",
+  "type": "object",
+  "properties": {
+    "id": { "type": "string", "pattern": "^evt_[0-9]{4}_.*$" },
+    "title": { "type": "string" },
+    "type": { "enum": ["hackathon", "workshop", "social", "collaboration"] },
+    "status": { "enum": ["draft", "published", "completed", "cancelled"] },
+    "datetime": {
+      "type": "object",
+      "properties": {
+        "start": { "type": "string", "format": "date-time" },
+        "end": { "type": "string", "format": "date-time" }
+      },
+      "required": ["start", "end"]
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "coordinates": { "type": "string" }
+      }
+    },
+    "registration": {
+      "type": "object",
+      "properties": {
+        "capacity": { "type": "integer", "minimum": 1 },
+        "opens": { "type": "string", "format": "date-time" },
+        "closes": { "type": "string", "format": "date-time" },
+        "waitlist_enabled": { "type": "boolean" },
+        "custom_fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "field_id": { "type": "string" },
+              "label": { "type": "string" },
+              "type": { "enum": ["text", "select", "checkbox", "file"] },
+              "options": { "type": "array", "items": { "type": "string" } },
+              "required": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "feedback": {
+      "type": "object",
+      "properties": {
+        "survey_url": { "type": "string", "format": "uri" },
+        "is_anonymous": { "type": "boolean", "default": true }
+      }
+    }
+  },
+  "required": ["id", "title", "type", "datetime"]
+}
+
+```
+
+
+Interactive Timeline JSON Schema
+```
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "BEE-IT Timeline",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "year": { "type": "integer", "minimum": 2023 },
+      "milestone": { "type": "string" },
+      "summary": { "type": "string", "maxLength": 150 },
+      "category": { "enum": ["hackathon", "workshop", "collaboration"] },
+      "media": {
+        "type": "object",
+        "properties": {
+          "type": { "enum": ["image", "video"] },
+          "url": { "type": "string", "format": "uri" },
+          "testimonial": { "type": "string" }
+        }
+      }
+    },
+    "required": ["year", "milestone", "category"]
+  }
+}
+```
+
+Communication System
+```
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Notification Object",
+  "type": "object",
+  "properties": {
+    "notification_id": { "type": "string" },
+    "tier": { "enum": ["system", "community", "personal"] },
+    "priority": { "enum": ["urgent", "important", "general"] },
+    "content": {
+      "type": "object",
+      "properties": {
+        "subject": { "type": "string" },
+        "body": { "type": "string" },
+        "action_url": { "type": "string", "format": "uri" }
+      }
+    },
+    "delivery": {
+      "type": "object",
+      "properties": {
+        "email_fallback": { "type": "boolean", "default": true },
+        "sent_at": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "required": ["tier", "priority", "content"]
+}
+```
+
+Media Gallery
+```
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Gallery Album",
+  "type": "object",
+  "properties": {
+    "album_id": { "type": "string" },
+    "event_ref": { "type": "string", "description": "Links to Event ID" },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "photographer": { "type": "string" },
+        "location": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "url": { "type": "string", "format": "uri" },
+          "format": { "enum": ["webp", "jpg", "png"] },
+          "size_bytes": { "type": "integer" }
+        }
+      }
+    }
+  },
+  "required": ["album_id", "assets"]
+}
+```
+
+7. ADDITIONAL DEVELOPER RESOURCES
+
+Please visit the next tab [Additional Dev Resources]. It is on the left side of the page.
+
+8. CONCLUSION
+This Software Requirements Specification document provides a comprehensive blueprint for the development of BEE-IT HIVE's digital platform at Gandaki University. By establishing clear functional and non-functional requirements, detailed technical specifications, and measurable success criteria, this document serves as the foundation for creating a website that truly embodies our motto: "Tech Minds, Future Finds."
+The specifications outlined herein balance cutting-edge technical capabilities with practical considerations for Nepal's digital infrastructure, ensuring the platform remains accessible and performant for all members of our community. From the interactive storytelling systems that showcase our journey to the robust event management tools that power our activities, every requirement has been crafted to enhance human connection through thoughtful technology.
+As we move into the implementation phase, this document will serve as both a contract between stakeholders and a living guide that can evolve with our community's needs. The phased approach ensures we deliver maximum value quickly while building toward our vision of a comprehensive digital ecosystem.
+This website is not merely a digital brochure—it is the virtual home of BEE-IT HIVE, where BIT students at Gandaki University can connect, collaborate, and create the future of technology in Nepal. By adhering to these specifications while maintaining flexibility for innovation, we will create a platform worthy of our community's spirit and ambitions.
+Reference Site:
+https://www.locus.com.np/
+https://excess.ioepc.edu.np/
