@@ -3,7 +3,7 @@ import mongoose, { Schema, Document, Model } from "mongoose";
 // ==========================================
 // 1. USER SCHEMA & MODEL
 // ==========================================
-export interface IUser extends Document {
+export interface IUser {
   name: string;
   email: string;
   passwordHash: string;
@@ -38,7 +38,7 @@ export interface ICustomField {
   required: boolean;
 }
 
-export interface IEvent extends Document {
+export interface IEvent {
   id: string; // evt_YYYY_slug
   title: string;
   type: "hackathon" | "workshop" | "social" | "collaboration";
@@ -117,7 +117,7 @@ const EventSchema = new Schema<IEvent>({
 // ==========================================
 // 3. REGISTRATION SCHEMA & MODEL
 // ==========================================
-export interface IRegistration extends Document {
+export interface IRegistration {
   userId?: mongoose.Types.ObjectId; // Empty for guest/public registrations
   eventId: mongoose.Types.ObjectId; // Reference to Event DB ID
   eventSlugId: string; // evt_YYYY_slug
@@ -144,7 +144,7 @@ const RegistrationSchema = new Schema<IRegistration>({
 // ==========================================
 // 4. CONTACT ENTRY SCHEMA & MODEL
 // ==========================================
-export interface IContactEntry extends Document {
+export interface IContactEntry {
   category: "membership" | "event" | "general";
   data: Record<string, string>;
   submittedAt: Date;
@@ -159,7 +159,7 @@ const ContactEntrySchema = new Schema<IContactEntry>({
 // ==========================================
 // 5. AUDIT LOG SCHEMA & MODEL
 // ==========================================
-export interface IAuditLog extends Document {
+export interface IAuditLog {
   actorId?: mongoose.Types.ObjectId; // User who performed the action
   email?: string; // Cache actor email
   action: string;
@@ -182,7 +182,7 @@ const AuditLogSchema = new Schema<IAuditLog>({
 // ==========================================
 // 6. NOTIFICATION SCHEMA & MODEL
 // ==========================================
-export interface INotification extends Document {
+export interface INotification {
   userId?: mongoose.Types.ObjectId; // null represents broadcast notifications
   tier: "system" | "community" | "personal";
   priority: "urgent" | "important" | "general";
@@ -217,7 +217,7 @@ const NotificationSchema = new Schema<INotification>({
 // ==========================================
 // 7. GALLERY ALBUM SCHEMA & MODEL
 // ==========================================
-export interface IGalleryAlbum extends Document {
+export interface IGalleryAlbum {
   albumId: string;
   title: string;
   eventRef?: string; // Reference to Event.id slug
@@ -264,7 +264,7 @@ export interface ICmsSection {
   order: number;
 }
 
-export interface ICmsPage extends Document {
+export interface ICmsPage {
   slug: "home" | "about";
   sections: ICmsSection[];
   updatedAt: Date;
@@ -285,12 +285,12 @@ const CmsPageSchema = new Schema<ICmsPage>({
 });
 
 // Helper compilation prevents model overwrite issues in development mode reloads
-const getModel = <T>(name: string, schema: Schema): Model<T & Document> => {
+const getModel = <T>(name: string, schema: Schema): Model<T> => {
   if (process.env.NODE_ENV === "development" && mongoose.models[name]) {
-    delete mongoose.models[name];
-    delete mongoose.connection.models[name];
+    delete (mongoose.models as any)[name];
+    delete (mongoose.connection.models as any)[name];
   }
-  return (mongoose.models[name] as Model<T & Document>) || mongoose.model<T & Document>(name, schema);
+  return ((mongoose.models[name] as any) || mongoose.model(name, schema)) as unknown as Model<T>;
 };
 
 export const User = getModel<IUser>("User", UserSchema);

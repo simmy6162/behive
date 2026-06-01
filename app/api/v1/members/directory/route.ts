@@ -16,7 +16,7 @@ export async function GET() {
     const sanitizedMembers = members.map((member) => {
       if (member.privacyToggle) {
         return {
-          id: (member._id as string).toString(),
+          id: member._id.toString(),
           name: "Active Member",
           role: member.role,
           avatar: null,
@@ -26,7 +26,7 @@ export async function GET() {
         };
       }
       return {
-        id: (member._id as string).toString(),
+        id: member._id.toString(),
         name: member.name,
         email: member.email,
         role: member.role,

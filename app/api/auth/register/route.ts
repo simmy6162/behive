@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     });
 
     const sessionData = {
-      userId: (user._id as string).toString(),
+      userId: user._id.toString(),
       email: user.email,
       role: user.role,
       name: user.name,

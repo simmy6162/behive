@@ -38,12 +38,12 @@ export async function POST(request: Request) {
     if (!session) {
       // Validate that public registration is allowed (check event tags or default)
       // Check if email was provided in answers
-      email = answers?.email || answers?.first_name ? `${answers.first_name}@public-visitor.com` : null;
+      email = answers?.email || answers?.first_name ? `${answers.first_name}@public-visitor.com` : undefined;
       if (answers?.email) email = answers.email;
+    }
 
-      if (!email) {
-        return NextResponse.json({ error: "Authentication required or email must be provided for guest registration" }, { status: 401 });
-      }
+    if (!email) {
+      return NextResponse.json({ error: "Authentication required or email must be provided for guest registration" }, { status: 401 });
     }
 
     // Check if already registered
